@@ -2,7 +2,7 @@
 
 Gives the chance of a flyable window for visual flight (VFR), 1 to 10 days ahead: at least two hours in a row between 08:00 and 17:00 local time with visibility of 5 km or more and cloud no lower than 1,500 ft. It covers Helsinki (EFHK), Turku (EFTU) and Tampere (EFTP).
 
-It is a prototype, built with Claude Code to answer one question: **does machine learning beat the fixed rules in [VFR Forecast Follower](https://github.com/bushnback/vfr-forecast-follower)?** The short story is in [Rule-based decisions or machine learning?](https://portfolio.bushnback.com/blog/rules-or-machine-learning/)
+It is a prototype, built with Claude Code to answer one question: **does machine learning beat the fixed rules in [VFR Forecast Follower](https://github.com/bushnback/vfr-forecast-follower)?** The short story is in [VFR forecasting: what works better, rule-based decisions or machine learning?](https://portfolio.bushnback.com/blog/rules-or-machine-learning/)
 
 Not for flight planning. Always check the official aviation weather.
 
