@@ -1,0 +1,45 @@
+{
+  "contact": "",
+  "port": 8765,
+  "collect_every_hours": 6,
+  "metar_every_hours": 3,
+  "days_ahead": 9,
+  "forecast_columns": [10, 7, 5, 3, 2, 1],
+  "days_back": 28,
+
+  "airports": {
+    "EFHK": {"name": "Helsinki EFHK", "lat": 60.3172, "lon": 24.9633, "elev_m": 55, "tz": "Europe/Helsinki", "rules": "EASA"},
+    "YSSY": {"name": "Sydney YSSY", "lat": -33.9461, "lon": 151.1772, "elev_m": 6, "tz": "Australia/Sydney", "rules": "CASA"},
+    "YSCB": {"name": "Canberra YSCB", "lat": -35.3069, "lon": 149.195, "elev_m": 575, "tz": "Australia/Sydney", "rules": "CASA"}
+  },
+
+  "max_added_airports": 30,
+  "regions": {
+    "EASA": "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE NO IS CH LI GB IM JE GG GI FO AL BA ME MK RS KV XK MD",
+    "FAA": "US",
+    "CASA": "AU"
+  },
+
+  "rules": {
+    "EASA": {"label": "EASA (Europe)", "visibility_m": 5000, "ceiling_ft": 1500, "max_wind_kt": null, "max_gust_kt": null},
+    "CASA": {"label": "CASA (Australia)", "visibility_m": 5000, "ceiling_ft": 2000, "max_wind_kt": null, "max_gust_kt": null},
+    "FAA": {"label": "FAA (USA)", "visibility_m": 4828, "ceiling_ft": 1000, "max_wind_kt": null, "max_gust_kt": null}
+  },
+
+  "day_parts": {
+    "Morning": ["08:00", "11:00"],
+    "Midday": ["11:00", "14:00"],
+    "Afternoon": ["14:00", "17:00"]
+  },
+
+  "guess": {
+    "low_cloud_matters_from_pct": 40,
+    "low_cloud_unlikely_above_pct": 100,
+    "cloud_base_ft_per_degree": 400,
+    "rain_unlikely_from_mm_h": 0.5,
+    "mist_unlikely_below_degrees": 1,
+    "mist_light_wind_kt": 6,
+    "close_call_within_pct": 20,
+    "close_call_from_low_cloud_pct": 20
+  }
+}

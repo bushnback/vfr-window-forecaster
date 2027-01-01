@@ -1,0 +1,10 @@
+data/
+tools/
+envz/
+__pycache__/
+*.log
+*.pyc
+live.json
+score.json
+predictions.jsonl
+/results.html
