@@ -11,6 +11,9 @@ from bench import *
 
 CHOSEN = json.load(open("chosen.json")) if os.path.exists("chosen.json") else dict(near=True, opt={})
 
+ENSEMBLES = "ensembles" in sys.argv  # the version with ensembles: a later addition, kept apart from the first benchmark
+OUT = "_ensembles" if ENSEMBLES else ""
+
 
 def season_app(A, K, DF, y, A2, K2, DF2):
     """A stronger opponent: the current app's call plus the time of year."""
@@ -29,6 +32,7 @@ if __name__ == "__main__":
     X, A = load()
     HF, DF = features(X)
     DF = DF[:, :-NEW] if CHOSEN.get("one") else DF
+    DF = np.concatenate([DF, ensembles(X)], 1) if ENSEMBLES else DF
     y = target(X)
     yh = hourly(X)
     K = DF[:, 0].astype(int)
@@ -42,6 +46,7 @@ if __name__ == "__main__":
     A2 = [A2[i] for i in q]
     H2, D2 = features(X2)
     D2 = D2[:, :-NEW] if CHOSEN.get("one") else D2
+    D2 = np.concatenate([D2, ensembles(X2)], 1) if ENSEMBLES else D2
     y2 = target(X2)
     K2 = D2[:, 0].astype(int)
     p, _ = s.predict(H2, D2)
@@ -58,7 +63,7 @@ if __name__ == "__main__":
     code = np.array([r["code"] for r in X2])
     pickle.dump(
         dict(y=y2, K=K2, p=p, pa=pa, ps=ps, pc=pc, d=d, code=code, calls=calls, old=old, dark=dark, week=week),
-        open("data/final.pkl", "wb"),
+        open(f"data/final{OUT}.pkl", "wb"),
     )
     print(
         "trained on",
@@ -122,4 +127,4 @@ if __name__ == "__main__":
                 if (m & (p >= a) & (p <= z)).sum() > 15
             ),
         )
-    json.dump(dict(tables=R, costs=C), open("results/results.json", "w"), indent=1)
+    json.dump(dict(tables=R, costs=C), open(f"results/results{OUT}.json", "w"), indent=1)

@@ -1,4 +1,4 @@
-# ECMWF's 51-member ensemble, midnight runs since October 2020, for the three airports (dynamical.org, CC BY 4.0). Dark months only. Run with envz. Resumes.
+# ECMWF's 51-member ensemble, midnight runs since October 2020, for the three airports (dynamical.org, CC BY 4.0). Every run since March 2024, and the dark months before that. Run with envz. Resumes.
 import icechunk, zarr, numpy as np, time, os, sys, concurrent.futures as cf, datetime as dt, threading
 
 A = dict(EFHK=(60.3172, 24.9633), EFTU=(60.5141, 22.2628), EFTP=(61.4141, 23.6044))
@@ -58,13 +58,19 @@ if __name__ == "__main__":
             R = list(e.map(lambda k: (day(k), np.isnan(g[F[6]][k, :n, 0, i0, j0]).mean()), ks))
         print("total cloud missing:", [str(d)[:7] for d, x in R if x > 0.5])
         sys.exit()
-    # the forecast days that count are October to March, so runs from 20 September to 30 March
+    # every run the daily system can learn from, and before that only October to March
     todo = [
         k
         for k in range(len(T))
-        if ((day(k).month, day(k).day) >= (9, 20) or (day(k).month, day(k).day) <= (3, 30))
+        if (
+            day(k) >= dt.date(2024, 2, 25)
+            or (day(k).month, day(k).day) >= (9, 20)
+            or (day(k).month, day(k).day) <= (3, 30)
+        )
         and not os.path.exists(f"data/ens/{day(k)}.npz")
     ]
+    if "latest" in sys.argv:
+        todo = [k for k in todo if k >= len(T) - 4]
     lock = threading.Lock()
     t0 = time.time()
     done = [0]
@@ -72,6 +78,8 @@ if __name__ == "__main__":
     def one(k):
         try:
             x = np.stack([read(k, f) for f in F])
+            if np.isnan(x[1]).mean() > 0.02:
+                return print("NOT COMPLETE", day(k), flush=True)  # still being published: try again next time
             np.savez_compressed(f"data/ens/{day(k)}.npz", x=x.astype("f4"), lead=L[:n])  # field, airport, lead, member
         except Exception as e:
             print("FAILED", day(k), repr(e)[:120], flush=True)

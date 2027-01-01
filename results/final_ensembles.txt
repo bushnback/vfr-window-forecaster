@@ -1,0 +1,71 @@
+trained on 19203 rows to 2025-12-31 ; tested 2026-01-12 - 2026-12-31 91 s
+
+== DARK MONTHS 2026 (Jan-Mar, Oct-Dec), three Finnish airports
+ K    n  window | Brier: season  app    new | beats app | found at the app's number of false calls: app -> new | false calls to find as many: app -> new | missed now / rule before today
+ 1   513   321  | 0.226  0.140  0.131 |   88% [-0.005, 0.0214] |  199 ->  212 (of 321, 16 false) |  16 ->  11 | 122 / 191
+ 2   513   321  | 0.226  0.158  0.147 |   97% [-0.0009, 0.0241] |  187 ->  199 (of 321, 18 false) |  18 ->  15 | 134 / 185
+ 3   513   321  | 0.226  0.171  0.157 |   96% [-0.0019, 0.0291] |  180 ->  196 (of 321, 22 false) |  22 ->  19 | 141 / 226
+ 4   513   321  | 0.226  0.195  0.169 |   99% [0.0032, 0.0514] |  162 ->  195 (of 321, 33 false) |  33 ->  23 | 159 / 240
+ 5   513   321  | 0.226  0.214  0.180 |  100% [0.014, 0.0557] |  182 ->  212 (of 321, 50 false) |  50 ->  37 | 139 / 237
+ 6   513   321  | 0.226  0.218  0.188 |  100% [0.0093, 0.0489] |  173 ->  219 (of 321, 53 false) |  53 ->  37 | 148 / 239
+ 7   513   321  | 0.226  0.216  0.191 |  100% [0.0068, 0.0436] |  196 ->  197 (of 321, 54 false) |  54 ->  53 | 125 / 225
+ 8   513   321  | 0.226  0.228  0.202 |  100% [0.0094, 0.0432] |  173 ->  194 (of 321, 60 false) |  60 ->  42 | 148 / 233
+ 9   513   321  | 0.226  0.233  0.209 |  100% [0.0056, 0.0438] |  174 ->  201 (of 321, 60 false) |  60 ->  47 | 147 / 227
+10   513   321  | 0.226  0.255  0.216 |  100% [0.017, 0.0649] |  155 ->  208 (of 321, 76 false) |  76 ->  50 | 166 / 249
+
+== HELSINKI, dark months
+ K    n  window | Brier: season  app    new | beats app | found at the app's number of false calls: app -> new | false calls to find as many: app -> new | missed now / rule before today
+ 1   171   111  | 0.210  0.139  0.118 |   99% [0.003, 0.0454] |   68 ->   73 (of 111, 5 false) |   5 ->   3 | 43 / 68
+ 2   171   111  | 0.210  0.154  0.127 |  100% [0.0117, 0.046] |   61 ->   71 (of 111, 6 false) |   6 ->   3 | 50 / 70
+ 3   171   111  | 0.210  0.159  0.143 |   93% [-0.0045, 0.0356] |   62 ->   70 (of 111, 5 false) |   5 ->   5 | 49 / 80
+ 4   171   111  | 0.210  0.191  0.162 |   99% [0.0034, 0.0582] |   57 ->   71 (of 111, 10 false) |  10 ->   7 | 54 / 83
+ 5   171   111  | 0.210  0.209  0.171 |  100% [0.0109, 0.0662] |   63 ->   66 (of 111, 14 false) |  14 ->  13 | 48 / 84
+ 6   171   111  | 0.210  0.213  0.182 |  100% [0.0085, 0.0531] |   61 ->   77 (of 111, 16 false) |  16 ->  12 | 50 / 84
+ 7   171   111  | 0.210  0.206  0.184 |   97% [-0.0009, 0.0467] |   65 ->   58 (of 111, 13 false) |  13 ->  18 | 46 / 80
+ 8   171   111  | 0.210  0.213  0.195 |   98% [0.0019, 0.0362] |   59 ->   64 (of 111, 18 false) |  18 ->  13 | 52 / 81
+ 9   171   111  | 0.210  0.219  0.205 |   94% [-0.0025, 0.032] |   55 ->   58 (of 111, 16 false) |  16 ->  15 | 56 / 79
+10   171   111  | 0.210  0.244  0.209 |  100% [0.0156, 0.0552] |   53 ->   56 (of 111, 22 false) |  22 ->  20 | 58 / 86
+
+== ALL OF 2026
+ K    n  window | Brier: season  app    new | beats app | found at the app's number of false calls: app -> new | false calls to find as many: app -> new | missed now / rule before today
+ 1  1062   843  | 0.133  0.083  0.074 |  100% [0.0025, 0.0169] |  702 ->  725 (of 843, 25 false) |  25 ->  15 | 141 / 272
+ 2  1062   843  | 0.133  0.093  0.084 |  100% [0.0031, 0.0168] |  683 ->  701 (of 843, 23 false) |  23 ->  17 | 160 / 268
+ 3  1062   843  | 0.133  0.103  0.092 |  100% [0.0023, 0.0194] |  667 ->  676 (of 843, 29 false) |  29 ->  28 | 176 / 430
+ 4  1062   843  | 0.133  0.120  0.102 |  100% [0.006, 0.0332] |  642 ->  685 (of 843, 47 false) |  47 ->  40 | 201 / 397
+ 5  1062   843  | 0.133  0.131  0.109 |  100% [0.0111, 0.0345] |  668 ->  720 (of 843, 69 false) |  69 ->  47 | 175 / 408
+ 6  1062   843  | 0.133  0.136  0.113 |  100% [0.0115, 0.0341] |  652 ->  726 (of 843, 74 false) |  74 ->  53 | 191 / 400
+ 7  1062   843  | 0.133  0.134  0.115 |  100% [0.0084, 0.029] |  676 ->  709 (of 843, 75 false) |  75 ->  63 | 167 / 406
+ 8  1062   843  | 0.133  0.140  0.121 |  100% [0.01, 0.0284] |  647 ->  706 (of 843, 82 false) |  82 ->  52 | 196 / 394
+ 9  1062   843  | 0.133  0.140  0.124 |  100% [0.0062, 0.0269] |  660 ->  712 (of 843, 80 false) |  80 ->  60 | 183 / 378
+10  1062   843  | 0.133  0.153  0.128 |  100% [0.0131, 0.0383] |  641 ->  730 (of 843, 102 false) | 102 ->  69 | 202 / 405
+
+Stronger opponent in dark months (app + time of year): Brier, and how sure we are the new one beats it
+   1 d: 0.160 vs new 0.131  beats it in 100% of resamples [0.0109, 0.0487]
+   2 d: 0.174 vs new 0.147  beats it in 100% of resamples [0.0076, 0.0485]
+   3 d: 0.177 vs new 0.157  beats it in 96% of resamples [-0.003, 0.042]
+   4 d: 0.199 vs new 0.169  beats it in 99% of resamples [0.0053, 0.0566]
+   5 d: 0.210 vs new 0.180  beats it in 99% of resamples [0.0078, 0.0536]
+   6 d: 0.212 vs new 0.188  beats it in 99% of resamples [0.005, 0.0441]
+   7 d: 0.206 vs new 0.191  beats it in 93% of resamples [-0.0037, 0.0329]
+   8 d: 0.213 vs new 0.202  beats it in 94% of resamples [-0.0037, 0.0244]
+   9 d: 0.217 vs new 0.209  beats it in 90% of resamples [-0.004, 0.0193]
+  10 d: 0.228 vs new 0.216  beats it in 98% of resamples [0.0, 0.0217]
+
+Dark months, penalty points per 100 days (missed window : wasted booking)
+  miss costs 1, waste costs 1
+     {'lo': 1, 'hi': 3, 'always': 37.4, 'never': 62.6, 'season': 37.0, 'likely': 29.4, 'likely_close': 24.3, 'app_best': 22.2, 'app_season': 24.4, 'new': 21.8}
+     {'lo': 4, 'hi': 6, 'always': 37.4, 'never': 62.6, 'season': 37.0, 'likely': 37.8, 'likely_close': 33.1, 'app_best': 30.1, 'app_season': 32.2, 'new': 26.8}
+     {'lo': 7, 'hi': 10, 'always': 37.4, 'never': 62.6, 'season': 37.0, 'likely': 40.7, 'likely_close': 36.0, 'app_best': 35.7, 'app_season': 32.6, 'new': 31.0}
+  miss costs 1, waste costs 3
+     {'lo': 1, 'hi': 3, 'always': 112.3, 'never': 62.6, 'season': 65.7, 'likely': 36.7, 'likely_close': 39.1, 'app_best': 36.7, 'app_season': 37.3, 'new': 35.0}
+     {'lo': 4, 'hi': 6, 'always': 112.3, 'never': 62.6, 'season': 65.7, 'likely': 55.5, 'likely_close': 58.4, 'app_best': 55.5, 'app_season': 55.8, 'new': 48.2}
+     {'lo': 7, 'hi': 10, 'always': 112.3, 'never': 62.6, 'season': 65.7, 'likely': 65.1, 'likely_close': 69.9, 'app_best': 65.8, 'app_season': 60.7, 'new': 56.3}
+  miss costs 3, waste costs 1
+     {'lo': 1, 'hi': 3, 'always': 37.4, 'never': 187.7, 'season': 37.4, 'likely': 81.0, 'likely_close': 58.1, 'app_best': 35.3, 'app_season': 37.6, 'new': 29.5}
+     {'lo': 4, 'hi': 6, 'always': 37.4, 'never': 187.7, 'season': 37.4, 'likely': 95.8, 'likely_close': 73.9, 'app_best': 37.4, 'app_season': 37.4, 'new': 32.7}
+     {'lo': 7, 'hi': 10, 'always': 37.4, 'never': 187.7, 'season': 37.4, 'likely': 97.9, 'likely_close': 74.0, 'app_best': 37.4, 'app_season': 37.4, 'new': 37.2}
+
+Does the percentage mean what it says? (dark months)
+  1-3 d: said 11% got 10% (n=242) | said 30% got 39% (n=171) | said 50% got 49% (n=213) | said 70% got 66% (n=287) | said 93% got 92% (n=626)
+  4-6 d: said 15% got 5% (n=91) | said 30% got 30% (n=220) | said 51% got 56% (n=245) | said 71% got 67% (n=427) | said 90% got 85% (n=556)
+  7-10 d: said 33% got 12% (n=128) | said 52% got 50% (n=492) | said 69% got 66% (n=872) | said 88% got 81% (n=555)

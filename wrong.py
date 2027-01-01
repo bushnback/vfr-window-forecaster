@@ -1,7 +1,9 @@
 # Wrong decisions per 100 dark-month days of 2026, when a missed window and a wasted booking count the same.
-import json, pickle, numpy as np
+import json, pickle, sys, numpy as np
 
-Z = pickle.load(open("data/final.pkl", "rb"))
+OUT = "_ensembles" if "ensembles" in sys.argv else ""
+
+Z = pickle.load(open(f"data/final{OUT}.pkl", "rb"))
 out = []
 for k in range(1, 11):
     m = Z["dark"] & (Z["K"] == k)
@@ -38,4 +40,4 @@ for a, b in ((1, 3), (4, 7), (8, 10)):
         print(
             f"{a}-{b} d, {lab}: Brier app {np.mean((Z['pa'][q]-Z['y'][q])**2):.3f} new {np.mean((Z['p'][q]-Z['y'][q])**2):.3f}; wrong per 100: app likely/close {100*np.mean((Z['calls'][q]>=1)!=(Z['y'][q]==1)):.0f} new {100*np.mean((Z['p'][q]>=.5)!=(Z['y'][q]==1)):.0f}"
         )
-json.dump(out, open("results/wrong.json", "w"))
+json.dump(out, open(f"results/wrong{OUT}.json", "w"))

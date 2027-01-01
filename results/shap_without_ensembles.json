@@ -1,0 +1,84 @@
+{
+ "share": {
+  "Dew point and dryness": 17.2,
+  "GFS, ICON and GEM": 16.5,
+  "Latest METARs": 2.2,
+  "Low cloud": 24.0,
+  "Middle cloud": 1.5,
+  "Mixing height": 5.6,
+  "Pressure": 4.3,
+  "Rain": 0.5,
+  "Temperature": 5.0,
+  "Time of year": 11.6,
+  "Visibility": 1.7,
+  "Which airport": 2.7,
+  "Wind": 7.1
+ },
+ "loss": {
+  "Dew point and dryness": [
+   0.0158,
+   0.0107,
+   0.0071
+  ],
+  "GFS, ICON and GEM": [
+   0.0195,
+   0.0128,
+   0.0
+  ],
+  "Latest METARs": [
+   0.0009,
+   0.0,
+   0.0001
+  ],
+  "Low cloud": [
+   0.0372,
+   0.0314,
+   0.012
+  ],
+  "Middle cloud": [
+   -0.0,
+   0.0002,
+   -0.0006
+  ],
+  "Mixing height": [
+   0.0026,
+   0.0012,
+   0.0006
+  ],
+  "Pressure": [
+   -0.0005,
+   -0.0011,
+   -0.0027
+  ],
+  "Rain": [
+   0.0,
+   0.0001,
+   -0.0002
+  ],
+  "Temperature": [
+   -0.0008,
+   -0.0004,
+   -0.0011
+  ],
+  "Time of year": [
+   0.0004,
+   0.003,
+   0.0072
+  ],
+  "Visibility": [
+   0.0006,
+   0.0004,
+   0.0001
+  ],
+  "Which airport": [
+   0.0002,
+   0.0004,
+   0.0002
+  ],
+  "Wind": [
+   -0.0003,
+   0.0011,
+   0.0044
+  ]
+ }
+}

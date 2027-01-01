@@ -2,7 +2,7 @@
 
 Gives the chance of a flyable window for visual flight (VFR), 1 to 10 days ahead: at least two hours in a row between 08:00 and 17:00 local time with visibility of 5 km or more and cloud no lower than 1,500 ft. It covers Helsinki (EFHK), Turku (EFTU) and Tampere (EFTP).
 
-It is a prototype, built with Claude Code to answer one question: **does machine learning beat the fixed rules in [VFR Forecast Follower](https://github.com/bushnback/vfr-forecast-follower)?** The short story is in [Rules or machine learning?](https://portfolio.bushnback.com/blog/rules-or-machine-learning/)
+It is a prototype, built with Claude Code to answer one question: **does machine learning beat the fixed rules in [VFR Forecast Follower](https://github.com/bushnback/vfr-forecast-follower)?** The short story is in [Rule-based decisions or machine learning?](https://portfolio.bushnback.com/blog/rules-or-machine-learning/)
 
 Not for flight planning. Always check the official aviation weather.
 
@@ -32,10 +32,13 @@ ML says go at 50% or more; the rules say go at "likely" or "close call". More in
 - **Logistic regression** with every input, and each input combined with the number of days ahead
 - **Joined by** a small logistic regression, trained on predictions for weeks the models had not seen
 
+On their own in 2024–25, dark months, without the ensembles: logistic regression 0.1587, extremely randomised trees 0.1602, boosted trees 0.1623, all joined 0.1578 (Brier score, lower is better). So with these inputs and this much data the problem is close to linear. Some of the non-linear work is already done in the inputs, such as "the clearest two hours in a row".
+
 ## Inputs
 
 - ECMWF forecasts as issued: cloud, temperature, dew point, wind, rain, pressure, mixing height, visibility, and how the last four runs changed
 - GFS, ICON and GEM, up to seven days ahead
+- The ECMWF (51 members) and NOAA (31 members) ensembles: how many members give a dry, high cloud base, and how much they differ. If they are late one evening, a second model without them makes the forecast
 - The latest airport reports (METARs), the time of year, and what is usual for the season
 
 ## What mattered: SHAP
@@ -44,19 +47,22 @@ Share of the total effect for the whole system, dark months of 2026 (`explain.py
 
 | Input | Share |
 |---|---|
-| Low cloud | 24.0% |
-| Dew point and dryness | 17.2% |
-| GFS, ICON and GEM | 16.5% |
-| Time of year | 11.6% |
-| Wind | 7.1% |
-| Mixing height | 5.6% |
-| Temperature | 5.0% |
-| Pressure | 4.3% |
-| Which airport | 2.7% |
+| ECMWF and NOAA ensembles | 29.4% |
+| Low cloud | 20.7% |
+| GFS, ICON and GEM | 9.9% |
+| Dew point and dryness | 9.4% |
+| Time of year | 7.3% |
+| Wind | 4.7% |
+| Temperature | 4.3% |
+| Pressure | 4.0% |
+| Mixing height | 3.1% |
 | Latest METARs | 2.2% |
+| Which airport | 2.0% |
 | Visibility | 1.7% |
-| Middle cloud | 1.5% |
-| Rain | 0.5% |
+| Middle cloud | 0.9% |
+| Rain | 0.4% |
+
+The strongest single input in the boosted trees is the share of ECMWF's 51 members with an estimated cloud base above 1,000 ft. Before the ensembles were added, low cloud led with 24%, then dew point and dryness with 17% (`results/shap_without_ensembles.json`).
 
 ## Experiments
 
@@ -77,7 +83,9 @@ Judged on 2024–25 only, each day by models that never saw its 24-day block. Er
 
 \* Trained on dark months only, so compared with its own starting point.
 
-The ensembles were the one improvement chosen after the benchmark, so they were then checked on 2026 (`confirm.py`): at 8–10 days the error fell from 0.220 to 0.208, and the gain held in practically every resample of weeks. At 1–7 days the change was too small to be sure of. They are **not** in `live.py` yet. The ensemble archive has no low cloud, and ECMWF's total cloud is missing from April 2024 to November 2025, which may be why the extra winters didn't help.
+The ensembles were the one improvement chosen after the benchmark. They were then checked on 2026, so this is a second look at that year. In the version that now runs daily, the error at 8–10 days fell from 0.219 to 0.209 (4.5%). At 1–7 days it changed by less than 0.5%. Wrong decisions per 100 days, 1 to 10 days ahead: 21, 22, 23, 25, 27, 29, 28, 31, 31, 35 (`python final.py ensembles`, `results/final_ensembles.txt`). The table at the top is still the first, untouched benchmark, without them.
+
+The extra winters probably didn't help because the ensemble archive has no low cloud, and ECMWF's total cloud is missing from April 2024 to November 2025.
 
 ## Run it
 
@@ -87,6 +95,7 @@ Python 3.11 or newer.
 pip install -r requirements.txt
 
 python runs.py && python multi.py && python metars.py   # download: about 30 minutes, paced for the free services
+python ens.py && python gefs.py                         # ensembles: about 25 minutes
 python check_truth.py      # airport reports to flyable hours
 python build.py            # training data, and the rule-based app replayed on the same forecasts
 python tune.py             # comparisons on 2024-25
@@ -98,12 +107,13 @@ python daily.py            # every evening: forecast, score finished days, write
 
 `runs.py`, `multi.py` and `metars.py` stop at the end of 2026; change the dates in them to go further. The season's average uses every year of reports before 2024, so small differences from the numbers above are normal.
 
-Experiments: `variants.py` (dates, older weather; needs `old.py` and `pattern.py`), `curve.py` (amount of history), `long.py` and `confirm.py` (ensembles; need `ens.py` and `gefs.py`, which need `pip install icechunk zarr`), `explain.py` (needs `pip install shap`), `which.py` (cold, dry air from the north).
+Experiments: `variants.py` (dates, older weather; needs `old.py` and `pattern.py`), `curve.py` (amount of history), `long.py` and `confirm.py` (more winters of ensembles), `explain.py` (needs `pip install shap`), `which.py` (cold, dry air from the north).
 
 ## Checks
 
 - `check_app.py`: the replay of the rule-based app gives the app's own call in 407 of 409 stored cases.
 - `check_leak.py`: scrambles everything that came after a forecast was made and confirms that the inputs don't change. It caught a real mistake: early versions could see 12 hours too far.
+- `check_ensemble.py`: the ensembles match the right day, in winter and summer, and no forecast opens one from after its own evening.
 - `check_truth.py`: the flyable hours agree with the app on all 756 hours compared.
 - `check_score.py`: counts the running score a second time by other means.
 

@@ -9,6 +9,7 @@ from datetime import date
 from common import FIN
 from model import *
 from bench import *
+from ensemble import ensembles, ENS
 from sklearn.metrics import roc_auc_score as auc
 
 
@@ -21,6 +22,7 @@ def load(lo=date(2024, 3, 1), hi=date(2026, 1, 1), path="data/rows.pkl"):
 def prep():
     X, A = load()
     HF, DF = features(X)
+    DF = np.concatenate([DF, ensembles(X)], 1)
     d = np.array([r["date"].toordinal() for r in X])
     return dict(
         HF=HF,
@@ -42,6 +44,7 @@ def fold(a):
     one = opt.pop("one", False)
     Z = np.load("data/prep.npz")
     HF, DF, y, yh, fin, b = (Z[k] for k in ("HF", "DF", "y", "yh", "fin", "b"))
+    DF = DF if opt.pop("ens", False) else DF[:, :-ENS]
     DF = DF[:, :-NEW] if one else DF
     te = (b % 4 == f) & fin
     tr = (b % 4 != f) & (fin | near)
@@ -58,6 +61,7 @@ VARIANTS = {
     "A, forest+linear": (False, dict(E, use=("forest", "linear"))),
     "A, no linear": (False, dict(E, use=("hour", "boost", "forest"))),
     "B Finland, four models": (False, {}),
+    "B + ensembles": (False, dict(ens=True)),
     "C + near airports, ECMWF": (True, E),
     "D + near, four models": (True, {}),
 }

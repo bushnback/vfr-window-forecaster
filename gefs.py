@@ -1,4 +1,4 @@
-# NOAA's 31-member ensemble (GEFS), midnight runs since October 2020: humidity, cloud and ceiling (dynamical.org, CC BY 4.0). Dark months only. Run with envz. Resumes.
+# NOAA's 31-member ensemble (GEFS), midnight runs since October 2020: humidity, cloud and ceiling (dynamical.org, CC BY 4.0). Every run since March 2024, and the dark months before that. Run with envz. Resumes.
 import icechunk, zarr, numpy as np, time, os, sys, concurrent.futures as cf, datetime as dt, threading
 
 A = dict(EFHK=(60.3172, 24.9633), EFTU=(60.5141, 22.2628), EFTP=(61.4141, 23.6044))
@@ -41,16 +41,25 @@ if __name__ == "__main__":
     todo = [
         k
         for k in range(len(T))
-        if ((day(k).month, day(k).day) >= (9, 20) or (day(k).month, day(k).day) <= (3, 30))
+        if (
+            day(k) >= dt.date(2024, 2, 25)
+            or (day(k).month, day(k).day) >= (9, 20)
+            or (day(k).month, day(k).day) <= (3, 30)
+        )
         and not os.path.exists(f"data/gefs/{day(k)}.npz")
     ]
+    if "latest" in sys.argv:
+        todo = [k for k in todo if k >= len(T) - 4]
     lock = threading.Lock()
     t0 = time.time()
     done = [0]
 
     def one(k):
         try:
-            np.savez_compressed(f"data/gefs/{day(k)}.npz", x=np.stack([read(k, f) for f in F]), lead=L[:n])
+            x = np.stack([read(k, f) for f in F])
+            if np.isnan(x[1]).mean() > 0.02:
+                return print("NOT COMPLETE", day(k), flush=True)  # still being published: try again next time
+            np.savez_compressed(f"data/gefs/{day(k)}.npz", x=x, lead=L[:n])
         except Exception as e:
             print("FAILED", day(k), repr(e)[:120], flush=True)
         with lock:

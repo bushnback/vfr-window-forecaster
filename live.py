@@ -12,6 +12,7 @@ import build
 from build import *
 from model import *
 from score import reports
+from ensemble import ensembles, fetch
 
 OPEN = "https://single-runs-api.open-meteo.com/v1/forecast"
 
@@ -23,9 +24,11 @@ def train():
     HF, DF = features(k)
     DF = DF[:, :-NEW] if C.get("one") else DF
     b = np.array([r["date"].toordinal() // 24 for r in k])
-    s = System(5, **C["opt"]).fit(HF, DF, hourly(k), target(k), b % 5, np.array([r["code"] in FIN for r in k]))
-    pickle.dump((s, C, str(max(r["date"] for r in k))), open(HERE / "data/model.pkl", "wb"))
-    return s, C
+    b, fin = b % 5, np.array([r["code"] in FIN for r in k])
+    yh, y = hourly(k), target(k)
+    plain = System(5, **C["opt"]).fit(HF, DF, yh, y, b, fin)
+    full = System(5, **C["opt"]).fit(HF, np.concatenate([DF, ensembles(k)], 1), yh, y, b, fin)
+    pickle.dump((full, plain, C, str(max(r["date"] for r in k))), open(HERE / "data/model.pkl", "wb"))
 
 
 def newest():
@@ -90,7 +93,7 @@ def other_models(code):
 
 def forecast(again=False):
     """Forecast from the newest run and log it, once per run. Days that have already started are left out."""
-    s, C, until = pickle.load(open(HERE / "data/model.pkl", "rb"))
+    full, plain, C, until = pickle.load(open(HERE / "data/model.pkl", "rb"))
     d0 = newest()
     T = pickle.load(open(HERE / "data/truth.pkl", "rb"))
     out = {}
@@ -100,6 +103,11 @@ def forecast(again=False):
     if logged and not again:
         print(f"run {d0} is already forecast; a newer noon run is not out yet")
         return
+    try:
+        fetch()
+    except Exception as e:
+        print("ensembles not fetched:", repr(e)[:200])
+    used = []
     print(f"ECMWF run {d0} 12 UTC; trained on days up to {until}\n")
     for c in FIN:
         obs, ms = T[c]
@@ -118,7 +126,10 @@ def forecast(again=False):
                 r["multi"] = build.extra(O, day_start(r["date"], AIRPORTS[c]["tz"]), r["K"])
         HF, DF = features(rows)
         DF = DF[:, :-NEW] if C.get("one") else DF
-        p, ph = s.predict(HF, DF)
+        E = ensembles(rows)
+        ok = not np.isnan(E).any()  # if an ensemble is late or has gaps, the version without them makes the forecast
+        used.append(ok)
+        p, ph = full.predict(HF, np.concatenate([DF, E], 1)) if ok else plain.predict(HF, DF)
         out[c] = []
         print(c, CONFIG["airports"].get(c, {}).get("name", ""))
         for r, a, q, h in zip(rows, calls, p, ph):
@@ -139,8 +150,14 @@ def forecast(again=False):
                 + (f"  best hours {8+best:02}-{10+best:02}" if best is not None and q >= 0.5 else "")
             )
         print()
+    print("made with the ensembles" if all(used) else "the ensembles were not ready: made without them")
     json.dump(
-        dict(run=str(d0), made=datetime.now(timezone.utc).isoformat(timespec="minutes"), airports=out),
+        dict(
+            run=str(d0),
+            ensembles=all(used),
+            made=datetime.now(timezone.utc).isoformat(timespec="minutes"),
+            airports=out,
+        ),
         open(HERE / "live.json", "w"),
         indent=1,
     )
@@ -148,7 +165,14 @@ def forecast(again=False):
         return
     with open(log, "a", encoding="utf-8") as f:
         f.write(
-            json.dumps(dict(run=str(d0), made=datetime.now(timezone.utc).isoformat(timespec="minutes"), airports=out))
+            json.dumps(
+                dict(
+                    run=str(d0),
+                    ensembles=all(used),
+                    made=datetime.now(timezone.utc).isoformat(timespec="minutes"),
+                    airports=out,
+                )
+            )
             + "\n"
         )  # kept, so the forecasts can be scored later
 

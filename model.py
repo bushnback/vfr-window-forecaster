@@ -122,6 +122,8 @@ def names():
 def family(n):
     """The plain group a column belongs to."""
     k = n.split()[0]
+    if k in ("E", "G"):
+        return "ECMWF and NOAA ensembles"
     if n in ("days ahead", "hours ahead"):
         return "How far ahead"
     if k in ("season", "usual", "sun"):
